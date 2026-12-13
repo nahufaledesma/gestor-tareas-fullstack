@@ -6,6 +6,6 @@ public record TaskDto(
     string Title,
     string? Description,
     bool IsCompleted,
-    DateTime? DueDate,
+    DateOnly? DueDate,
     DateTime CreatedAt,
     DateTime? UpdatedAt);

@@ -13,5 +13,6 @@ public class CreateTaskDto
     [MaxLength(1000)]
     public string? Description { get; set; }
 
-    public DateTime? DueDate { get; set; }
+    // Formato esperado: "2026-12-20" (sin hora).
+    public DateOnly? DueDate { get; set; }
 }

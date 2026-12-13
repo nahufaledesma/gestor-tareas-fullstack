@@ -14,7 +14,7 @@ Aplicación full stack de gestión de tareas. Por ahora incluye la API REST del 
 - API en ASP.NET Core organizada en capas: Controllers, Services, Data, Models y DTOs.
 - Entity Framework Core con SQL Server y migración inicial (tablas `Users` y `Tasks`, con un usuario demo).
 - CRUD completo de tareas, documentado y probado con Swagger.
-- Fechas guardadas y devueltas siempre en UTC (formato ISO 8601 con `Z`).
+- Fechas de creación y actualización en UTC (ISO 8601 con `Z`); la fecha límite es solo un día (`yyyy-MM-dd`).
 
 Todavía no hay login: todas las tareas se asignan al usuario demo.
 
@@ -68,11 +68,11 @@ Ejemplo de cuerpo para `POST`:
 {
   "title": "Estudiar EF Core",
   "description": "Migraciones y DbContext",
-  "dueDate": "2026-12-20T00:00:00Z"
+  "dueDate": "2026-12-20"
 }
 ```
 
-`PUT` usa los mismos campos y además `isCompleted` (true/false). `title` es obligatorio (máximo 200 caracteres) y `description` es opcional (máximo 1000).
+`PUT` usa los mismos campos y además `isCompleted` (true/false). `title` es obligatorio (máximo 200 caracteres), `description` es opcional (máximo 1000) y `dueDate` es una fecha sin hora (`yyyy-MM-dd`), opcional.
 
 ---
 
@@ -86,7 +86,7 @@ A full stack task management application. It currently includes the backend REST
 - ASP.NET Core API organized in layers: Controllers, Services, Data, Models and DTOs.
 - Entity Framework Core with SQL Server and an initial migration (`Users` and `Tasks` tables, with a demo user).
 - Full task CRUD, documented and tested with Swagger.
-- Dates are always stored and returned in UTC (ISO 8601 with a trailing `Z`).
+- Creation and update timestamps in UTC (ISO 8601 with a trailing `Z`); the due date is a plain day (`yyyy-MM-dd`).
 
 There is no login yet: every task is assigned to the demo user.
 
@@ -140,8 +140,8 @@ Example `POST` body:
 {
   "title": "Learn EF Core",
   "description": "Migrations and DbContext",
-  "dueDate": "2026-12-20T00:00:00Z"
+  "dueDate": "2026-12-20"
 }
 ```
 
-`PUT` takes the same fields plus `isCompleted` (true/false). `title` is required (max 200 characters); `description` is optional (max 1000).
+`PUT` takes the same fields plus `isCompleted` (true/false). `title` is required (max 200 characters); `description` is optional (max 1000); `dueDate` is an optional date without time (`yyyy-MM-dd`).

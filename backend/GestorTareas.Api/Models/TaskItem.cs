@@ -13,7 +13,9 @@ public class TaskItem
 
     public bool IsCompleted { get; set; }
 
-    public DateTime? DueDate { get; set; }
+    // Fecha límite: es un día del calendario, no un instante, así que no lleva hora ni zona horaria.
+    // DateOnly se guarda en SQL Server como "date" y en JSON como "yyyy-MM-dd".
+    public DateOnly? DueDate { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

@@ -14,5 +14,6 @@ public class UpdateTaskDto
 
     public bool IsCompleted { get; set; }
 
-    public DateTime? DueDate { get; set; }
+    // Formato esperado: "2026-12-20" (sin hora).
+    public DateOnly? DueDate { get; set; }
 }
