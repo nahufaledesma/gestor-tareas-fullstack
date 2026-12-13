@@ -1,0 +1,18 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace GestorTareas.Api.DTOs;
+
+// Lo que el cliente envía para actualizar (PUT = reemplazo completo de los campos editables).
+public class UpdateTaskDto
+{
+    [Required(ErrorMessage = "El título es obligatorio.")]
+    [MaxLength(200)]
+    public string Title { get; set; } = string.Empty;
+
+    [MaxLength(1000)]
+    public string? Description { get; set; }
+
+    public bool IsCompleted { get; set; }
+
+    public DateTime? DueDate { get; set; }
+}
