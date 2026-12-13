@@ -29,7 +29,7 @@ Todavía no hay login: todas las tareas se asignan al usuario demo.
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/<usuario>/gestor-tareas-fullstack.git
+git clone https://github.com/nahufaledesma/gestor-tareas-fullstack.git
 cd gestor-tareas-fullstack
 
 # 2. Restaurar las herramientas locales (instala dotnet-ef, definido en dotnet-tools.json)
@@ -101,7 +101,7 @@ There is no login yet: every task is assigned to the demo user.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<usuario>/gestor-tareas-fullstack.git
+git clone https://github.com/nahufaledesma/gestor-tareas-fullstack.git
 cd gestor-tareas-fullstack
 
 # 2. Restore local tools (installs dotnet-ef, defined in dotnet-tools.json)
