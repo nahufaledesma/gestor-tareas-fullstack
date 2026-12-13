@@ -12,6 +12,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users => Set<User>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
+    // Convenciones globales: se aplican a TODAS las propiedades de un tipo, en todas las entidades.
+    // SQL Server (datetime2) no guarda si una fecha es UTC o local; al leerla, .NET la marca como "Unspecified"
+    // y el JSON sale sin la "Z" final. Este conversor guarda siempre en UTC y marca como UTC al leer.
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
+    }
+
     // Fluent API: reglas del modelo que EF no puede deducir solo por convención.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
