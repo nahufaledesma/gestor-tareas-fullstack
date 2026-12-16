@@ -7,10 +7,10 @@ namespace GestorTareas.Api.DTOs;
 public class CreateTaskDto
 {
     [Required(ErrorMessage = "El título es obligatorio.")]
-    [MaxLength(200)]
+    [MaxLength(200, ErrorMessage = "El título no puede exceder los 200 caracteres.")]
     public string Title { get; set; } = string.Empty;
 
-    [MaxLength(1000)]
+    [MaxLength(1000, ErrorMessage = "La descripción no puede exceder los 1000 caracteres.")]
     public string? Description { get; set; }
 
     // Formato esperado: "2026-12-20" (sin hora).
