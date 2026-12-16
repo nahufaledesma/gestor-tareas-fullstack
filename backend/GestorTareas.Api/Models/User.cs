@@ -10,7 +10,7 @@ public class User
 
     public string Email { get; set; } = string.Empty;
 
-    // Se usará cuando implementemos el login (nunca se guarda la contraseña en texto plano).
+    // Hash generado por PasswordHasher<User> (nunca se guarda la contraseña en texto plano).
     public string PasswordHash { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
