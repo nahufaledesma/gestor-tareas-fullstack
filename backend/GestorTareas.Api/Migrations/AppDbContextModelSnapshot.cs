@@ -93,16 +93,6 @@ namespace GestorTareas.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Email = "demo@gestortareas.local",
-                            Name = "Usuario Demo",
-                            PasswordHash = ""
-                        });
                 });
 
             modelBuilder.Entity("GestorTareas.Api.Models.TaskItem", b =>

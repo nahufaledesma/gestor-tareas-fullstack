@@ -7,8 +7,6 @@ namespace GestorTareas.Api.Data;
 // Las opciones (proveedor SQL Server + cadena de conexión) llegan por inyección de dependencias desde Program.cs.
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public const int DemoUserId = 1;
-
     public DbSet<User> Users => Set<User>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
@@ -30,17 +28,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             user.Property(u => u.Email).IsRequired().HasMaxLength(200);
             user.HasIndex(u => u.Email).IsUnique();   // no puede haber dos usuarios con el mismo email
             user.Property(u => u.PasswordHash).IsRequired().HasMaxLength(500);
-
-            // Seed: usuario demo para asignar tareas mientras no haya login.
-            // Los valores deben ser fijos (nada de DateTime.UtcNow) para que la migración sea estable.
-            user.HasData(new User
-            {
-                Id = DemoUserId,
-                Name = "Usuario Demo",
-                Email = "demo@gestortareas.local",
-                PasswordHash = string.Empty,
-                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-            });
         });
 
         modelBuilder.Entity<TaskItem>(task =>
