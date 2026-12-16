@@ -65,9 +65,9 @@ public class TasksController(ITaskService taskService) : ControllerBase
         var deleted = await taskService.DeleteAsync(GetUserIdFromToken(), id);
         return deleted ? NoContent() : NotFound();
     }
-    
+
     // El id del usuario viene en el claim "sub" del JWT, como texto.
-    // Con [Authorize] el token ya fue validado, así que el claim siempre existe.
+    // [Authorize] valida firma y vencimiento; el "sub" siempre está porque TokenService lo agrega al crear el token.
     private int GetUserIdFromToken() =>
         int.Parse(User.FindFirstValue("sub")!);
 }

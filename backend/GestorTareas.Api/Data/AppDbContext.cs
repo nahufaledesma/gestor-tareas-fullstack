@@ -7,7 +7,6 @@ namespace GestorTareas.Api.Data;
 // Las opciones (proveedor SQL Server + cadena de conexión) llegan por inyección de dependencias desde Program.cs.
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-
     public DbSet<User> Users => Set<User>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
 
