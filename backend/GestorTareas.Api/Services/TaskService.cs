@@ -8,24 +8,25 @@ namespace GestorTareas.Api.Services;
 // Implementación con EF Core. Recibe el DbContext por inyección de dependencias (constructor primario).
 public class TaskService(AppDbContext db) : ITaskService
 {
-    public async Task<IReadOnlyList<TaskDto>> GetAllAsync()
+    public async Task<IReadOnlyList<TaskDto>> GetAllAsync(int userId)
     {
         // AsNoTracking: solo leemos, EF no necesita vigilar cambios en estos objetos.
         // Select(...) se traduce a SQL: solo se traen las columnas necesarias.
         return await db.Tasks
             .AsNoTracking()
+            .Where(t => t.UserId == userId)
             .OrderByDescending(t => t.CreatedAt)
             .Select(t => new TaskDto(t.Id, t.Title, t.Description, t.IsCompleted, t.DueDate, t.CreatedAt, t.UpdatedAt))
             .ToListAsync();
     }
 
-    public async Task<TaskDto?> GetByIdAsync(int id)
+    public async Task<TaskDto?> GetByIdAsync(int userId, int id)
     {
-        var task = await db.Tasks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id);
+        var task = await db.Tasks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         return task is null ? null : ToDto(task);
     }
 
-    public async Task<TaskDto> CreateAsync(CreateTaskDto dto)
+    public async Task<TaskDto> CreateAsync(int userId, CreateTaskDto dto)
     {
         var task = new TaskItem
         {
@@ -33,8 +34,8 @@ public class TaskService(AppDbContext db) : ITaskService
             Description = dto.Description?.Trim(),
             DueDate = dto.DueDate,
             CreatedAt = DateTime.UtcNow,
-            // TODO (login): reemplazar por el Id del usuario autenticado.
-            UserId = AppDbContext.DemoUserId
+            // El dueño sale del token (lo pasa el controlador), nunca del body.
+            UserId = userId
         };
 
         db.Tasks.Add(task);          // EF marca la entidad como "Added"...
@@ -43,10 +44,10 @@ public class TaskService(AppDbContext db) : ITaskService
         return ToDto(task);
     }
 
-    public async Task<bool> UpdateAsync(int id, UpdateTaskDto dto)
+    public async Task<bool> UpdateAsync(int userId, int id, UpdateTaskDto dto)
     {
         // Sin AsNoTracking: EF sigue esta entidad y detecta qué propiedades cambiaron.
-        var task = await db.Tasks.FindAsync(id);
+        var task = await db.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         if (task is null) return false;
 
         task.Title = dto.Title.Trim();
@@ -59,9 +60,9 @@ public class TaskService(AppDbContext db) : ITaskService
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> DeleteAsync(int userId, int id)
     {
-        var task = await db.Tasks.FindAsync(id);
+        var task = await db.Tasks.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         if (task is null) return false;
 
         db.Tasks.Remove(task);

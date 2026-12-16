@@ -1,12 +1,17 @@
 using GestorTareas.Api.DTOs;
 using GestorTareas.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace GestorTareas.Api.Controllers;
 
 // [ApiController]: valida el modelo automáticamente (400 si el DTO es inválido) y lee el body como JSON.
 // [Route("api/[controller]")]: [controller] se reemplaza por el nombre de la clase sin "Controller" -> api/tasks
+// [Authorize]: exige un JWT válido; sin token responde 401.
 [ApiController]
+[Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [Route("api/[controller]")]
 public class TasksController(ITaskService taskService) : ControllerBase
 {
@@ -15,7 +20,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<TaskDto>>> GetAll()
     {
-        var tasks = await taskService.GetAllAsync();
+        var tasks = await taskService.GetAllAsync(GetUserIdFromToken());
         return Ok(tasks);
     }
 
@@ -25,7 +30,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<TaskDto>> GetById(int id)
     {
-        var task = await taskService.GetByIdAsync(id);
+        var task = await taskService.GetByIdAsync(GetUserIdFromToken(), id);
         return task is null ? NotFound() : Ok(task);
     }
 
@@ -35,7 +40,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TaskDto>> Create(CreateTaskDto dto)
     {
-        var created = await taskService.CreateAsync(dto);
+        var created = await taskService.CreateAsync(GetUserIdFromToken(), dto);
         // 201 Created + header Location: /api/tasks/{id}
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
@@ -47,7 +52,7 @@ public class TasksController(ITaskService taskService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(int id, UpdateTaskDto dto)
     {
-        var updated = await taskService.UpdateAsync(id, dto);
+        var updated = await taskService.UpdateAsync(GetUserIdFromToken(), id, dto);
         return updated ? NoContent() : NotFound();
     }
 
@@ -57,7 +62,12 @@ public class TasksController(ITaskService taskService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await taskService.DeleteAsync(id);
+        var deleted = await taskService.DeleteAsync(GetUserIdFromToken(), id);
         return deleted ? NoContent() : NotFound();
     }
+    
+    // El id del usuario viene en el claim "sub" del JWT, como texto.
+    // Con [Authorize] el token ya fue validado, así que el claim siempre existe.
+    private int GetUserIdFromToken() =>
+        int.Parse(User.FindFirstValue("sub")!);
 }
